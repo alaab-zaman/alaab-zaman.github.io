@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en-us">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name=viewport>
+  
+  <link rel="apple-touch-icon" href="scummvm-192.png">
+  <title>ScummVM</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: none;
+      background-color: #000;
+    }
+
+    .emscripten {
+      padding-right: 0;
+      margin-left: auto;
+      margin-right: auto;
+      display: block;
+    }
+
+    textarea.emscripten {
+      font-family: monospace;
+      width: 80%;
+    }
+
+    div.emscripten {
+      text-align: center;
+    }
+
+    div.emscripten_border {
+      border: 1px solid black;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    /* the canvas *must not* have any border or padding, or mouse coords will be wrong */
+    canvas.emscripten {
+      border: 0px none;
+      background: url("logo.svg");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #cc6600;
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      margin: 0px;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: block;
+    }
+
+    @media (orientation: landscape) {
+      canvas.emscripten {
+        background-size: auto 33%;
+      }
+    }
+
+    @media (orientation: portrait) {
+      canvas.emscripten {
+        background-size: 80% auto;
+      }
+    }
+
+
+    #download-modal {
+      background-color: #F9F2D2;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      display: none;
+      font-family: Arial, sans-serif;
+      left: 50%;
+      max-width: 90%;
+      overflow: hidden;
+      position: absolute;
+      bottom: 10%;
+      transform: translate(-50%, 0);
+      width: 400px;
+      z-index: 10;
+    }
+
+    #download-modal-title {
+      background-color: #E9CC7A;
+      border-bottom: 1px solid #DFB661;
+      margin: 0;
+      padding: 8px 16px;
+      text-align: center;
+    }
+
+    #download-modal-content {
+      padding: 16px;
+    }
+
+    #download-modal h3 {
+      color: #333;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 0 0 0px 0;
+    }
+
+    #download-modal p {
+      color: #333;
+      font-size: 12px;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    #download-modal-progress {
+      background-color: #F4E5AD;
+      border-radius: 4px;
+      border-top: 1px solid #686557;
+      height: 20px;
+      margin: 12px 0;
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+    }
+
+    #download-modal-progress-fill {
+      background-color: #821D06;
+      border-radius: 3px;
+      height: 100%;
+      width: 0%;
+    }
+  </style>
+</head>
+
+<body>
+<a href="index.html" style="position:fixed;top:8px;left:8px;z-index:9999;background:rgba(10,14,24,.85);color:#e8c26a;font-family:sans-serif;font-size:14px;text-decoration:none;padding:6px 12px;border-radius:8px;border:1px solid rgba(232,194,106,.4)">→ رجوع للمكتبة</a>
+  <div id="download-modal">
+    <div id="download-modal-title">
+      <h3></h3>
+    </div>
+    <div id="download-modal-content">
+      <div id="download-modal-progress">
+        <div id="download-modal-progress-fill"></div>
+      </div>
+
+      <p id="download-modal-progress-text">Downloaded 0 KB / 0 MB</p>
+      <p id="download-modal-speed-text">Download speed: 0 MB/s</p>
+    </div>
+  </div>
+
+  <div class=emscripten_border>
+    <canvas class=emscripten id=canvas oncontextmenu=event.preventDefault() tabindex=-1></canvas>
+  </div>
+
+  <hr>
+  <textarea class="emscripten" id="output" rows="8"></textarea>
+
+  <script>
+(function(){
+  const origFetch = window.fetch.bind(window);
+  const URL_MAP = {
+    'data/fonts.dat':'data/11-fonts.dat',
+    'data/gui-icons.dat':'data/12-gui-icons.dat',
+    'data/translations.dat':'data/13-translations.dat',
+    'data/shaders.dat':'data/14-shaders.dat',
+    'data/vkeybd_default.zip':'data/15-vkeybd_default.zip',
+    'data/scummmodern.zip':'data/16-scummmodern.zip',
+    'data/index.json':'data/17-index.json',
+    'data/plugins/index.json':'data/plugins/18-index.json',
+    'data/plugins/libdrascula.so':'data/plugins/19-libdrascula.so',
+    'data/plugins/libqueen.so':'data/plugins/20-libqueen.so',
+    'data/plugins/libsky.so':'data/plugins/21-libsky.so',
+    'data/games/index.json':'data/games/22-index.json',
+    'data/games/BASS-Floppy-1.3/index.json':'data/games/BASS-Floppy-1.3/7-index.json',
+    'data/games/BASS-Floppy-1.3/sky.dsk':'data/games/BASS-Floppy-1.3/4-sky.dsk',
+    'data/games/BASS-Floppy-1.3/sky.dnr':'data/games/BASS-Floppy-1.3/14-sky.dnr',
+    'data/games/FOTAQ_Floppy/index.json':'data/games/FOTAQ_Floppy/12-index.json',
+    'data/games/FOTAQ_Floppy/queen.1':'data/games/FOTAQ_Floppy/11-queen.1',
+    'data/games/drascula-1.0/index.json':'data/games/drascula-1.0/12-index.json',
+    'data/games/drascula-1.0/drascula.doc':'data/games/drascula-1.0/13-drascula.doc',
+    'data/games/drascula-1.0/Packet.001.part_aa':'data/games/drascula-1.0/13-Packet.001.part_aa',
+    'data/games/drascula-1.0/Packet.001.part_ab':'data/games/drascula-1.0/14-Packet.001.part_ab',
+    'data/games/drascula-1.0/track1.ogg':'data/games/drascula-1.0/15-track1.ogg',
+    'data/games/drascula-1.0/track2.ogg':'data/games/drascula-1.0/26-track2.ogg',
+    'data/games/drascula-1.0/track3.ogg':'data/games/drascula-1.0/3-track3.ogg',
+    'data/games/drascula-1.0/track4.ogg':'data/games/drascula-1.0/6-track4.ogg',
+    'data/games/drascula-1.0/track5.ogg':'data/games/drascula-1.0/7-track5.ogg',
+    'data/games/drascula-1.0/track6.ogg':'data/games/drascula-1.0/8-track6.ogg',
+    'data/games/drascula-1.0/track7.ogg':'data/games/drascula-1.0/9-track7.ogg',
+    'data/games/drascula-1.0/track8.ogg':'data/games/drascula-1.0/10-track8.ogg',
+    'data/games/drascula-1.0/track9.ogg':'data/games/drascula-1.0/11-track9.ogg',
+    'data/games/drascula-1.0/track10.ogg':'data/games/drascula-1.0/16-track10.ogg',
+    'data/games/drascula-1.0/track11.ogg':'data/games/drascula-1.0/17-track11.ogg',
+    'data/games/drascula-1.0/track12.ogg':'data/games/drascula-1.0/18-track12.ogg',
+    'data/games/drascula-1.0/track13.ogg':'data/games/drascula-1.0/19-track13.ogg',
+    'data/games/drascula-1.0/track14.ogg':'data/games/drascula-1.0/20-track14.ogg',
+    'data/games/drascula-1.0/track15.ogg':'data/games/drascula-1.0/21-track15.ogg',
+    'data/games/drascula-1.0/track16.ogg':'data/games/drascula-1.0/22-track16.ogg',
+    'data/games/drascula-1.0/track17.ogg':'data/games/drascula-1.0/23-track17.ogg',
+    'data/games/drascula-1.0/track18.ogg':'data/games/drascula-1.0/24-track18.ogg',
+    'data/games/drascula-1.0/track19.ogg':'data/games/drascula-1.0/25-track19.ogg',
+    'data/games/drascula-1.0/track20.ogg':'data/games/drascula-1.0/27-track20.ogg',
+    'data/games/drascula-1.0/track21.ogg':'data/games/drascula-1.0/28-track21.ogg',
+    'data/games/drascula-1.0/track22.ogg':'data/games/drascula-1.0/29-track22.ogg',
+    'data/games/drascula-1.0/track23.ogg':'data/games/drascula-1.0/30-track23.ogg',
+    'data/games/drascula-1.0/track24.ogg':'data/games/drascula-1.0/31-track24.ogg',
+    'data/games/drascula-1.0/track25.ogg':'data/games/drascula-1.0/32-track25.ogg',
+    'data/games/drascula-1.0/track26.ogg':'data/games/drascula-1.0/33-track26.ogg',
+    'data/games/drascula-1.0/track27.ogg':'data/games/drascula-1.0/34-track27.ogg',
+    'data/games/drascula-1.0/track28.ogg':'data/games/drascula-1.0/1-track28.ogg',
+    'data/games/drascula-1.0/track29.ogg':'data/games/drascula-1.0/2-track29.ogg',
+    'data/games/drascula-1.0/track30.ogg':'data/games/drascula-1.0/4-track30.ogg',
+    'data/games/drascula-1.0/track31.ogg':'data/games/drascula-1.0/5-track31.ogg'
+  };
+  function mapUrl(u){
+    if(typeof u !== 'string') return u;
+    try { u = new URL(u, location.href).pathname; } catch(e){}
+    const key = u.replace(/^\//, '');
+    if(Object.prototype.hasOwnProperty.call(URL_MAP, key)) return '/' + URL_MAP[key];
+    return u;
+  }
+  const P = '/data/games/drascula-1.0/Packet.001';
+  const total = 32847563, half = 16777216;
+  let partsPromise = null;
+  function getParts(base){
+    if(!partsPromise){
+      partsPromise = Promise.all([origFetch(mapUrl(base+'.part_aa')).then(r=>r.arrayBuffer()),
+                                  origFetch(mapUrl(base+'.part_ab')).then(r=>r.arrayBuffer())]).then(([b0,b1])=>{
+        const full = new Uint8Array(total);
+        full.set(new Uint8Array(b0)); full.set(new Uint8Array(b1), half);
+        return full;
+      });
+    }
+    return partsPromise;
+  }
+  function servePacket(url, rangeHdr){
+    let start=0, end=total-1;
+    if(rangeHdr){ const m=/bytes=(\d+)-(\d*)/.exec(rangeHdr); if(m){ start=parseInt(m[1]); if(m[2]) end=parseInt(m[2]); } }
+    return getParts(url).then(full=>{
+      const slice = full.subarray(start, end+1);
+      if(rangeHdr){
+        return new Response(slice, {status:206, headers:{'Content-Type':'application/octet-stream','Content-Range':'bytes '+start+'-'+end+'/'+total,'Accept-Ranges':'bytes','Content-Length':String(slice.length)}});
+      }
+      return new Response(full, {status:200, headers:{'Content-Type':'application/octet-stream','Content-Length':String(total)}});
+    });
+  }
+  window.fetch = async function(input, init){
+    const url = (typeof input==='string') ? input : input.url;
+    if(/scummvm\.wasm$/.test(url)){
+      const gz = await origFetch('/8-scummvm.wasm.gz');
+      const ds = new DecompressionStream('gzip');
+      const stream = gz.body.pipeThrough(ds);
+      return new Response(stream, {status:200, headers:{'Content-Type':'application/wasm'}});
+    }
+    if(/(^|\/)Packet\.001(\?|$)/.test(url)){
+      const rangeHdr = (init && init.headers && (init.headers.Range||init.headers.range)) ||
+        (typeof input!=='string' && input.headers && (input.headers.get('Range')||input.headers.get('range')));
+      return servePacket(url, rangeHdr);
+    }
+    if(typeof input === 'string') return origFetch(mapUrl(input), init);
+    if(input && input.url) return origFetch(new Request(mapUrl(input.url), input), init);
+    return origFetch(input, init);
+  };
+  const X = window.XMLHttpRequest;
+  const oOpen = X.prototype.open, oSetH = X.prototype.setRequestHeader, oSend = X.prototype.send;
+  X.prototype.open = function(m,u){
+    let u2 = (typeof u==='string')?u:String(u);
+    this.__u = u2; this.__h={};
+    if(!/(^|\/)Packet\.001(\?|$)/.test(u2) && !/scummvm\.wasm$/.test(u2)){
+      const args = Array.prototype.slice.call(arguments);
+      args[1] = mapUrl(u2);
+      return oOpen.apply(this, args);
+    }
+    return oOpen.apply(this, arguments);
+  };
+  X.prototype.setRequestHeader = function(k,v){ if(this.__h) this.__h[k.toLowerCase()]=v; return oSetH.apply(this, arguments); };
+  X.prototype.send = function(){
+    const u = this.__u||'';
+    if(/(^|\/)Packet\.001(\?|$)/.test(u)){
+      const self=this; const rangeHdr=this.__h && this.__h['range'];
+      let start=0, end=total-1;
+      if(rangeHdr){ const m=/bytes=(\d+)-(\d*)/.exec(rangeHdr); if(m){ start=parseInt(m[1]); if(m[2]) end=parseInt(m[2]); } }
+      getParts(u).then(full=>{
+        const slice = full.subarray(start, end+1);
+        const status = rangeHdr?206:200;
+        const ab = slice.buffer.slice(slice.byteOffset, slice.byteOffset+slice.byteLength);
+        Object.defineProperty(self,'readyState',{value:4});
+        Object.defineProperty(self,'status',{value:status});
+        Object.defineProperty(self,'statusText',{value:rangeHdr?'Partial Content':'OK'});
+        Object.defineProperty(self,'response',{value:ab});
+        Object.defineProperty(self,'responseText',{value:''});
+        self.getResponseHeader = function(h){ h=String(h).toLowerCase(); if(h==='content-range'&&rangeHdr) return 'bytes '+start+'-'+end+'/'+total; if(h==='content-length') return String(slice.length); if(h==='content-type') return 'application/octet-stream'; if(h==='accept-ranges') return 'bytes'; return null; };
+        self.getAllResponseHeaders = function(){ return 'content-type: application/octet-stream\r\n'+(rangeHdr?('content-range: bytes '+start+'-'+end+'/'+total+'\r\n'):'')+'content-length: '+slice.length+'\r\n'; };
+        try{ if(self.onreadystatechange) self.onreadystatechange(); }catch(e){}
+        try{ self.dispatchEvent(new Event('readystatechange')); }catch(e){}
+        try{ if(self.onload) self.onload(); }catch(e){}
+        try{ self.dispatchEvent(new Event('load')); }catch(e){}
+        try{ if(self.onloadend) self.onloadend(); }catch(e){}
+        try{ self.dispatchEvent(new Event('loadend')); }catch(e){}
+      }).catch(err=>{
+        try{ if(self.onerror) self.onerror(err); }catch(e){}
+        try{ self.dispatchEvent(new Event('error')); }catch(e){}
+      });
+      return;
+    }
+    return oSend.apply(this, arguments);
+  };
+})();
+</script>
+<script type='text/javascript'>
+
+    var Module = {
+      preRun: [],
+      postRun: [],
+      print: (function () {
+        var element = document.getElementById('output');
+        if (element) element.value = ''; // clear browser cache
+        return function (text) {
+          if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+          // These replacements are necessary if you render to raw HTML
+          //text = text.replace(/&/g, "&amp;");
+          //text = text.replace(/</g, "&lt;");
+          //text = text.replace(/>/g, "&gt;");
+          //text = text.replace('\n', '<br>', 'g');
+          console.log(text);
+          if (element) {
+            element.value += text + "\n";
+            element.scrollTop = element.scrollHeight; // focus on bottom
+          }
+        };
+      })(),
+      printErr: function (text) {
+        if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+        console.error(text);
+      },
+      canvas: (function () {
+        var canvas = document.getElementById('canvas');
+
+        // As a default initial behavior, pop up an alert when webgl context is lost. To make your
+        // application robust, you may want to override this behavior before shipping!
+        // See http://www.khronos.org/registry/webgl/specs/latest/1.0/#5.15.2
+        canvas.addEventListener("webglcontextlost", function (e) { alert('WebGL context lost. You will need to reload the page.'); e.preventDefault(); }, false);
+
+        return canvas;
+      })(),
+      setStatus: function (text) {
+        if (!Module.setStatus.last) {
+          Module.setStatus.last = '';
+        }
+        document.getElementById('download-modal').style.display = 'block';
+        if (text === Module.setStatus.last) { return; }
+        Module.setStatus.last = text;
+        if (text && text.length > 0) {
+          document.getElementById('download-modal-title').firstChild.innerHTML = text;
+        } else {
+          document.getElementById('download-modal').style.display = 'none';
+          // Remove transition for instant reset
+          document.getElementById('download-modal-progress-fill').style.transition = 'none';
+          document.getElementById('download-modal-progress-fill').style.width = '0%';
+        }
+      },
+      onRuntimeInitialized: function () {
+        // The wasm has finished downloading, compiling and instantiating; the
+        // loading modal was held at 100% ("Starting ScummVM...") across that
+        // gap by the fetch hook in custom_shell-pre.js. Hide it now.
+        if (typeof httpHideProgressBar === "function") {
+          httpHideProgressBar();
+        }
+      },
+      totalDependencies: 0,
+      monitorRunDependencies: function (left) {
+        this.totalDependencies = Math.max(this.totalDependencies, left);
+        Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies - left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
+      }
+    };
+    window.onerror = function (event) {
+      alert('Exception thrown, see JavaScript console');
+      console.log(event);
+    };
+
+  </script>
+
+  <script async type="text/javascript" src="10-scummvm.js"></script>
+</body>
+
+</html>
