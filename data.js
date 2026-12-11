@@ -75,4 +75,35 @@ window.GAMES = [
     vmPath: "data/games/dreamweb-1.1",
     vmTarget: "dreamweb:dreamweb",
     thumb: "assets/thumbs/153-thumb_dreamweb.svg"
-  }];
+  },
+  {
+    id: "soltys",
+    t: "سولتيس",
+    en: "Soltys",
+    y: 1995,
+    p: "سكَرَم",
+    pub: "LK Avalon",
+    lic: "نسخة مجانية (Freeware) من الناشر LK Avalon — البند 1 من الرخصة المرفقة يجيز صراحة توزيع اللعبة مجاناً على أي وسيط مع بقاء الترخيص وإشعارات الحقوق مرفقة.",
+    licUrl: "https://www.scummvm.org/games/",
+    srcUrl: "games/soltys/79-soltys.zip",
+    vm: "scummvm",
+    vmPath: "data/games/soltys-1.0",
+    vmTarget: "cge:soltys",
+    thumb: "assets/thumbs/77-thumb_soltys.svg"
+  },
+  {
+    id: "nippon",
+    t: "نيبون سيفز",
+    en: "Nippon Safes, Inc.",
+    y: 1992,
+    p: "سكَرَم",
+    pub: "Dynabyte",
+    lic: "نسخة مجانية (Freeware) من الناشر Dynabyte — البند 1 من الرخصة المرفقة يجيز صراحة توزيع اللعبة مجاناً على أي وسيط مع بقاء الترخيص وإشعارات الحقوق مرفقة.",
+    licUrl: "https://www.scummvm.org/games/",
+    srcUrl: "games/nippon/80-nippon.zip",
+    vm: "scummvm",
+    vmPath: "data/games/nippon-1.0",
+    vmTarget: "parallaction:nippon",
+    thumb: "assets/thumbs/78-thumb_nippon.svg"
+  }
+];
