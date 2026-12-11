@@ -46,29 +46,7 @@ if (playerWrap) {
     lic.href = g.licUrl;
     const src = document.getElementById('gSource');
     src.href = g.srcUrl;
-    if (g.srcLabel) src.textContent = g.srcLabel;
-    if (g.codeUrl) {
-      const c = document.createElement('a');
-      c.href = g.codeUrl; c.target = '_blank'; c.rel = 'noopener'; c.className = 'src-link';
-      c.textContent = 'المصدر الكامل للمشغّل (GPL) ↗';
-      src.parentNode.insertBefore(c, src.nextSibling);
-    }
     const hint = playerWrap.querySelector('.player-hint');
-    if (g.vm === 'scummvm') {
-      hint.textContent = '🎮 جاري تحميل اللعبة.. تُلعب بالفأرة — اضغط داخل المشغّل لبدء اللعب';
-      const f = document.createElement('iframe');
-      f.src = 'scummvm.html#--path=/' + g.vmPath + ' ' + g.vmTarget;
-      f.style.width = '100%'; f.style.height = '100%'; f.style.border = '0';
-      f.setAttribute('allow', 'autoplay; fullscreen; gamepad; keyboard; pointer-lock');
-      f.setAttribute('allowfullscreen', '');
-      playerWrap.innerHTML = ''; playerWrap.appendChild(f);
-      document.getElementById('fsBtn').addEventListener('click', ()=>{
-        (playerWrap.requestFullscreen || playerWrap.webkitRequestFullscreen || function(){}).call(playerWrap);
-      });
-      const related0 = GAMES.filter(x=>x.id!==g.id).slice(0,12);
-      relatedGrid.innerHTML = related0.map(cardHTML).join('');
-      return;
-    }
     hint.textContent = '🎮 جاري تحميل اللعبة.. اضغط داخل المشغّل لبدء اللعب';
     const s = document.createElement('script');
     s.src = 'https://v8.js-dos.com/latest/js-dos.js';
