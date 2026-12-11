@@ -60,4 +60,19 @@ window.GAMES = [
     bundle: "games/biomenace/1-bundle.jsdos",
     thumb: "assets/thumbs/3-biomenace.svg"
   }
-];
+,
+  {
+    id: "dreamweb",
+    t: "دريم ويب",
+    en: "DreamWeb",
+    y: 1994,
+    p: "سكَرَم",
+    pub: "Creative Reality / Empire Interactive",
+    lic: "نسخة مجانية (Freeware) — ملف license.txt المرفق بالحزمة الرسمية يجيز صراحة توزيع اللعبة مجاناً على أي وسيط مع بقاء الترخيص وإشعارات الحقوق مرفقة.",
+    licUrl: "https://www.scummvm.org/games/",
+    srcUrl: "games/dreamweb/152-official.zip",
+    vm: "scummvm",
+    vmPath: "data/games/dreamweb-1.1",
+    vmTarget: "dreamweb:dreamweb",
+    thumb: "assets/thumbs/153-thumb_dreamweb.svg"
+  }];
