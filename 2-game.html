@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>العب — ألعاب زمان</title>
+<meta name="description" content="العب اللعبة مباشرة بالمتصفح — نسخة مرخّصة رسمياً من الناشر.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="https://v8.js-dos.com/latest/js-dos.css">
+</head>
+<body class="game-body">
+<div class="bg-dots" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="logo" href="index.html">🕹️ ألعاب <span>زمان</span></a>
+  <a class="back-btn" href="index.html">→ رجوع للمكتبة</a>
+</header>
+
+<main class="game-page">
+  <div class="player-card">
+    <div class="player-head">
+      <div>
+        <h1 id="gTitle">…</h1>
+        <div class="g-meta" id="gMeta"></div>
+      </div>
+      <button id="fsBtn" class="fs-btn" title="ملء الشاشة">⛶ ملء الشاشة</button>
+    </div>
+    <div class="player-wrap" id="playerWrap">
+      <div class="player-hint">🎮 جاري تحميل اللعبة…</div>
+    </div>
+    <div class="player-foot">
+      <a class="lic-badge" id="gLicense" target="_blank" rel="noopener"></a>
+      <a id="gSource" target="_blank" rel="noopener" class="src-link">النسخة الرسمية كما صدرت ↓</a>
+      <span class="hint">💡 ألعاب الدوس تحتاج لوحة مفاتيح — اضغط داخل المشغّل لالتقاط الإدخال</span>
+    </div>
+  </div>
+
+  <h2 class="related-title">ألعاب أخرى</h2>
+  <div class="grid" id="relatedGrid"></div>
+</main>
+
+<footer>
+  <div class="foot-brand">🕹️ ألعاب زمان</div>
+  <p>مكتبة ألعاب كلاسيكية مرخّصة من أصحابها، تشتغل مباشرة عبر المتصفح.</p>
+</footer>
+
+<script src="data.js?v=11"></script>
+<script src="app.js?v=11"></script>
+</body>
+</html>
