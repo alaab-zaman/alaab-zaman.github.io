@@ -1,0 +1,18 @@
+{
+ "shaders.dat": 641827,
+ "shaders": {},
+ "queen.tbl": 1100505,
+ "vkeybd_default.zip": 184946,
+ "plugins": {},
+ "gui-icons": {},
+ "achievements.dat": 249239,
+ "scummmodern.zip": 68366,
+ "sky.cpt": 419427,
+ "drascula.dat": 259625,
+ "fonts.dat": 6449829,
+ "games": {
+  "baseUrl": "data/games"
+ },
+ "translations.dat": 3722762,
+ "gui-icons.dat": 3315855
+}
