@@ -156,7 +156,7 @@
 (function(){
   const origFetch = window.fetch.bind(window);
   const URL_MAP = {
-    '10-scummvm.js':'22-10-scummvm.js',
+    '10-scummvm.js':'23-10-scummvm.js',
     'data/fonts.dat':'data/11-fonts.dat',
     'data/gui-icons.dat':'data/12-gui-icons.dat',
     'data/translations.dat':'data/13-translations.dat',
@@ -220,7 +220,7 @@
     if(typeof u !== 'string') return u;
     let key = u;
     try { const p = new URL(u, location.href); key = (p.host === 'data') ? ('data' + p.pathname) : p.pathname; } catch(e){}
-    key = key.replace(/^\//, '');
+    key = key.replace(/^\/+/, '');
     if(Object.prototype.hasOwnProperty.call(URL_MAP, key)) return '/' + URL_MAP[key];
     return u;
   }
@@ -387,7 +387,7 @@
 
   </script>
 
-  <script async type="text/javascript" src="22-10-scummvm.js"></script>
+  <script async type="text/javascript" src="23-10-scummvm.js"></script>
 </body>
 
 </html>
