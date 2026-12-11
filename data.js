@@ -2,51 +2,6 @@
 // Each entry: official publisher/creator package, byte-verified, license terms included in package.
 window.GAMES = [
   {
-    id: "bass",
-    t: "تحت سماء فولاذية",
-    en: "Beneath a Steel Sky",
-    y: 1994,
-    p: "سكَرَم",
-    pub: "Revolution Software",
-    lic: "نسخة مجانية (Freeware) من الناشر Revolution Software — البند 1 من الرخصة المرفقة يجيز صراحة توزيع اللعبة مجاناً على أي وسيط مع بقاء الترخيص وإشعارات الحقوق مرفقة.",
-    licUrl: "https://www.scummvm.org/games/",
-    srcUrl: "games/bass/official.zip",
-    vm: "scummvm",
-    vmPath: "data/games/bass-1.0",
-    vmTarget: "sky:sky",
-    thumb: "assets/thumbs/1-bass.svg"
-  },
-  {
-    id: "fotaq",
-    t: "رحلة الأمازون",
-    en: "Flight of the Amazon Queen",
-    y: 1995,
-    p: "سكَرَم",
-    pub: "Interactive Binary Illusions",
-    lic: "نسخة مجانية (Freeware) من الناشر — البند 1 من الرخصة المرفقة يجيز صراحة توزيع اللعبة مجاناً على أي وسيط مع بقاء الترخيص وإشعارات الحقوق مرفقة.",
-    licUrl: "https://www.scummvm.org/games/",
-    srcUrl: "games/fotaq/official.zip",
-    vm: "scummvm",
-    vmPath: "data/games/fotaq-1.0",
-    vmTarget: "queen:queen",
-    thumb: "assets/thumbs/2-fotaq.svg"
-  },
-  {
-    id: "drascula",
-    t: "دراسكولا",
-    en: "Drascula: The Vampire Strikes Back",
-    y: 1996,
-    p: "سكَرَم",
-    pub: "Alcachofa Soft",
-    lic: "نسخة مجانية (Freeware) من الناشر Alcachofa Soft — البند 1 من الرخصة المرفقة يجيز صراحة توزيع اللعبة مجاناً على أي وسيط مع بقاء الترخيص وإشعارات الحقوق مرفقة.",
-    licUrl: "https://www.scummvm.org/games/",
-    srcUrl: "games/drascula/official.zip",
-    vm: "scummvm",
-    vmPath: "data/games/drascula-1.0",
-    vmTarget: "drascula:drascula",
-    thumb: "assets/thumbs/3-drascula.svg"
-  },
-  {
     id: "biomenace",
     t: "بايو ميناس",
     en: "Bio Menace",
